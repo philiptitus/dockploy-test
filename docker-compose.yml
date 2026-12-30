@@ -1,0 +1,38 @@
+services:
+  web:
+    # Built by GitHub Actions, not on the server. Set WEB_IMAGE in Dokploy.
+    image: ${WEB_IMAGE:-django-backend:local}
+    pull_policy: always
+    restart: unless-stopped
+    # No "ports": Dokploy's Traefik reaches the container directly.
+    expose:
+      - "8000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?set ALLOWED_HOSTS}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+      SECURE_COOKIES: ${SECURE_COOKIES:-1}
+      DEBUG: ${DEBUG:-0}
+      POSTGRES_HOST: db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

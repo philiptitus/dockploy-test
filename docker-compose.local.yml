@@ -1,0 +1,8 @@
+# Local testing only. Builds the image and adds a port on your own machine:
+# docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+services:
+  web:
+    build: .
+    pull_policy: build
+    ports:
+      - "127.0.0.1:8000:8000"
