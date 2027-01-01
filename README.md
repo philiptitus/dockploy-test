@@ -4,8 +4,10 @@ Django + Gunicorn + PostgreSQL, deployed with Docker Compose.
 
 | URL | What it does |
 | --- | --- |
+| `/api/` | Lists the API endpoints |
 | `/api/health/` | Checks that the app and database respond |
-| `/api/notes/` | Lists the latest 50 notes as JSON |
+| `/api/notes/` | Lists the latest 50 notes as JSON. Accepts `?q=` to search and `?limit=` (1–50) |
+| `/api/notes/<id>/` | Returns one note |
 | `/admin/` | Django admin, where you add notes |
 
 ## Deploy to a bare VPS
